@@ -2,7 +2,7 @@ amends "package://github.com/jdx/hk/releases/download/v2.15.0/hk@2.15.0#/Config.
 
 // The api-tracking step from Rocket.Surgery.Sdk: fills and ships the PublicAPI/InternalAPI.*.txt and AnalyzerReleases.*.md files.
 import
-  "https://raw.githubusercontent.com/RocketSurgeonsGuild/MSBuildSdk/v2026.12.0/hk/ApiTracking.pkl"
+  "package://github.com/RocketSurgeonsGuild/MSBuildSdk/releases/download/v2026.12.2/msbuildsdk@2026.12.2#/ApiTracking.pkl"
 import "package://github.com/jdx/hk/releases/download/v2.15.0/hk@2.15.0#/Builtins.pkl"
 import "package://github.com/jdx/hk/releases/download/v2.15.0/hk@2.15.0#/builtins/test/helpers.pkl"
 
