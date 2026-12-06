@@ -2,6 +2,8 @@ amends "package://github.com/jdx/hk/releases/download/v2.15.0/hk@2.15.0#/Config.
 
 import "package://github.com/jdx/hk/releases/download/v2.15.0/hk@2.15.0#/Builtins.pkl"
 import "package://github.com/jdx/hk/releases/download/v2.15.0/hk@2.15.0#/builtins/test/helpers.pkl"
+// The api-tracking step from Rocket.Surgery.Sdk: fills and ships the PublicAPI/InternalAPI.*.txt and AnalyzerReleases.*.md files.
+import "https://raw.githubusercontent.com/RocketSurgeonsGuild/MSBuildSdk/v2026.11.9/hk/ApiTracking.pkl"
 
 // Solution the .NET formatters operate against.
 local solution = "Testing.slnx"
@@ -103,6 +105,8 @@ steps {
   ["detect-private-key"] = Builtins.detect_private_key
   ["large-files"] = Builtins.check_added_large_files
   ["dotnet-format"] = dotnetFormat
+  // Builds the solution, so it runs alone; needs the api-tracking tool (mise) and GitVersion for analyzer projects.
+  ["api-tracking"] = ApiTracking.stepFor(new Step {}, "api-tracking", solution, List())
   // YAML, Markdown and CSS/HTML only: biome formats JS/TS/JSON and tombi formats TOML. Style and ignores live in .oxfmtrc.json.
   ["oxfmt"] = (Builtins.oxfmt) {
     glob =
