@@ -6,7 +6,12 @@
         <PackageDescription>LoggerTest&lt;TContext&gt;, a test base class that sends Serilog output to the test framework and captures log events for assertions, plus the DryIoc resolver rules the FakeItEasy and NSubstitute auto-mocking packages build on.</PackageDescription>
     </PropertyGroup>
     <ItemGroup>
-        <PackageReference Include="DryIoc.dll" />
+        <!--
+            DryIoc.dll 6's build/DryIoc.dll.targets copies its CompileTimeDI T4 samples and a .config/dotnet-tools.json into the
+            project and runs dotnet tool restore on every build; the samples would then compile into this package. Only the library
+            is wanted.
+        -->
+        <PackageReference Include="DryIoc.dll" ExcludeAssets="build" />
         <PackageReference Include="DryIoc.Microsoft.DependencyInjection" />
         <PackageReference Include="Serilog" />
         <PackageReference Include="Serilog.Extensions.Logging" />
