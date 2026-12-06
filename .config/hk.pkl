@@ -1,10 +1,10 @@
 amends "package://github.com/jdx/hk/releases/download/v2.15.0/hk@2.15.0#/Config.pkl"
 
 // The api-tracking step from Rocket.Surgery.Sdk: fills and ships the PublicAPI/InternalAPI.*.txt and AnalyzerReleases.*.md files.
-import
-  "package://github.com/RocketSurgeonsGuild/MSBuildSdk/releases/download/v2026.12.2/msbuildsdk@2026.12.2#/ApiTracking.pkl"
 import "package://github.com/jdx/hk/releases/download/v2.15.0/hk@2.15.0#/Builtins.pkl"
 import "package://github.com/jdx/hk/releases/download/v2.15.0/hk@2.15.0#/builtins/test/helpers.pkl"
+import
+  "package://github.com/RocketSurgeonsGuild/MSBuildSdk/releases/download/v2026.12.2/msbuildsdk@2026.12.2#/ApiTracking.pkl"
 
 // Solution the .NET formatters operate against.
 local solution = "Testing.slnx"
