@@ -9,6 +9,7 @@ actionlint = "1.7.12"
 biome = "2.5.2"
 
 "dotnet:gitversion.tool" = "6.6.0"
+"dotnet:Rocket.Surgery.ApiTracking.Tool" = "2026.12.7"
 "dotnet:dotnet-reportgenerator-globaltool" = "5.5.3"
 "dotnet:jetbrains.resharper.globaltools" = "2025.3.3"
 "dotnet:jetbrains.dotcover.commandlinetools" = "2025.3.3"
