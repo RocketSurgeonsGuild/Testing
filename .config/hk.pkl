@@ -4,7 +4,7 @@ amends "package://github.com/jdx/hk/releases/download/v2.15.0/hk@2.15.0#/Config.
 import "package://github.com/jdx/hk/releases/download/v2.15.0/hk@2.15.0#/Builtins.pkl"
 import "package://github.com/jdx/hk/releases/download/v2.15.0/hk@2.15.0#/builtins/test/helpers.pkl"
 import
-  "package://github.com/RocketSurgeonsGuild/MSBuildSdk/releases/download/v2026.12.6/msbuildsdk@2026.12.6#/ApiTracking.pkl"
+  "package://github.com/RocketSurgeonsGuild/MSBuildSdk/releases/download/v2026.12.7/msbuildsdk@2026.12.7#/ApiTracking.pkl"
 
 // Solution the .NET formatters operate against.
 local solution = "Testing.slnx"
