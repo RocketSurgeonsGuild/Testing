@@ -3,6 +3,8 @@
     <PropertyGroup>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
         <IsPackable>true</IsPackable>
+        <!-- Packed packages ask for the first release of each dependency's major version (11.0.1 becomes 11.0.0), not the patch this repository builds against: Rocket.Surgery.Sdk rewrites the nuspec after Pack (common/DependencyFloor.targets). -->
+        <RocketSurgeryDependencyFloor>true</RocketSurgeryDependencyFloor>
         <RootNamespace>$(MSBuildProjectName.Replace('.Abstractions', ''))</RootNamespace>
         <NoWarn>NU5105;$(NoWarn)</NoWarn>
     </PropertyGroup>
