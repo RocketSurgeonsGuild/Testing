@@ -30,15 +30,32 @@ jobs:
                   fetch-depth: '0'
             - name: 🛠️ Setup mise
               uses: jdx/mise-action@v5
+              env:
+                  # One install at a time: mise downloads dotnet-install.sh to one shared path for every dotnet version, so the
+                  # SDK and runtime installs overwrite it under each other ("failed to execute command") when they run in parallel.
+                  MISE_JOBS: '1'
               with:
                   install: true
+                  # Only dotnet (the SDK and the runtime) here; the other tools install in parallel in the next step.
+                  install_args: dotnet
+                  # One cache for every tool: restored here, before anything installs, and saved in the post step
+                  # (cache_save_post), after the next step's tools, the npm cache `mise run build` fills and the pruning at the
+                  # end of the job. The key is fixed rather than hashed from the tool versions, so a bump doesn't start a new
+                  # cache; it rolls over every cache_max_age_days to pick up bumps. Only main saves it (pull requests and the
+                  # merge queue each have their own cache scope, so saving there would make one per ref); every ref can
+                  # restore main's.
                   cache: true
-                  # Save in the post step: `mise run build` fills the npm cache (npm_config_cache lives in the mise data dir) after
-                  # `mise install`, and mise-action otherwise saves right after install, leaving the npm cache out.
+                  cache_key: mise-{{platform}}-{{cache_period}}
+                  cache_max_age_days: 7
+                  cache_save: ${{ github.ref == 'refs/heads/main' }}
                   cache_save_post: true
-                  cache_key_prefix: mise-v2
                   experimental: true
                   github_token: ${{ secrets.GITHUB_TOKEN }}
+            # Everything but dotnet, in parallel (mise's default jobs).
+            - name: 🧰 Install tools
+              run: mise ls --current --local --json | jq -r 'keys[] | select(. != "dotnet")' | xargs mise install
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
             - name: ⚙️ Build
               id: build
               run: |
@@ -78,6 +95,11 @@ jobs:
               with:
                   name: event
                   path: artifacts/event.json
+            # Before the post step saves the mise cache: drop tool versions nothing selects anymore, so it holds only the
+            # current ones.
+            - name: 🧹 Prune tools
+              if: always() && github.ref == 'refs/heads/main'
+              run: mise prune --tools
 
     # Pushes the packages the build made to nuget.org with NuGet trusted publishing: the job trades its GitHub OIDC token
     # for a short-lived API key (valid for an hour), so no long-lived key is stored. Only version tags publish, and only this
