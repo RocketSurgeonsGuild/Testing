@@ -11,11 +11,8 @@
   <ItemGroup>
     <PackageVersion Include="Rocket.Surgery.ModularPipelines.Extensions" Version="0.3.0" />
     <!-- The build host (build/Build.cs) references the published Dovetail and Specular generators directly, as Rocket.Surgery.ModularPipelines.Extensions requires; they write ConfigureDovetail and the module scan into it. -->
-    <PackageVersion Include="Joinery.Dovetail.ModularPipelines" Version="0.9.0" />
-    <PackageVersion Include="Specular" Version="0.5.0" />
     <PackageVersion Include="Sourcy.DotNet" Version="1.1.1" />
     <PackageVersion Include="Sourcy.Git" Version="1.1.1" />
-    <PackageVersion Include="Microsoft.VisualStudio.SolutionPersistence" Version="1.0.52" />
     <PackageVersion Include="Polyfill" Version="12.0.0" />
     <PackageVersion Include="Serilog.Sinks.Spectre" Version="0.6.0" />
     <PackageVersion Include="TUnit" Version="1.92.1" />
@@ -32,7 +29,6 @@
     <PackageVersion Include="Serilog.Sinks.Observable" Version="3.0.0" />
     <PackageVersion Include="System.Reactive" Version="7.0.0" />
     <PackageVersion Include="DryIoc.dll" Version="6.0.1" />
-    <PackageVersion Include="DryIoc.Microsoft.DependencyInjection" Version="8.0.0" />
     <PackageVersion Include="BeaKona.AutoInterfaceGenerator" Version="1.0.46" />
     <PackageVersion Include="Verify.XunitV3" Version="33.9.0" />
     <PackageVersion Include="xunit.analyzers" Version="2.4.0" />
@@ -45,13 +41,20 @@
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
     <PackageVersion Include="xunit.v3.extensibility.core" Version="4.0.4" />
   </ItemGroup>
+  <!--
+      DryIoc.Microsoft.DependencyInjection 8.0.0 needs Microsoft.Extensions.DependencyInjection.Abstractions 11.0 on every target framework,
+      which a net10.0 consumer that references the 10.0.x package gets as a package downgrade (NU1605). So net10.0 stays on
+      8.0.0-preview-04, the last version that takes 8.0 or later (pinned: Renovate leaves it alone), and net11.0 takes the newest.
+  -->
   <ItemGroup Condition="!$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0'))">
+    <PackageVersion Include="DryIoc.Microsoft.DependencyInjection" Version="8.0.0-preview-04" />
     <PackageVersion Include="Microsoft.Extensions.Configuration" Version="10.0.16" />
     <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.16" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
     <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.16" />
   </ItemGroup>
   <ItemGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0'))">
+    <PackageVersion Include="DryIoc.Microsoft.DependencyInjection" Version="8.0.0" />
     <PackageVersion Include="Microsoft.Extensions.Configuration" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />

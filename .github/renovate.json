@@ -45,6 +45,12 @@
       "allowedVersions": "<11.0.0"
     },
     {
+      "description": "net10.0 stays on the last DryIoc.Microsoft.DependencyInjection that works with Microsoft.Extensions.DependencyInjection.Abstractions 10.0.x; 8.0.0 needs 11.0 on every target framework",
+      "matchPackageNames": ["DryIoc.Microsoft.DependencyInjection"],
+      "matchCurrentValue": "8.0.0-preview-04",
+      "enabled": false
+    },
+    {
       "matchCategories": ["js"],
       "automerge": true,
       "labels": [":truck: private-dependencies"]
