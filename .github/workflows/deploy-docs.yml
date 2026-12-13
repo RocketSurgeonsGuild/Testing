@@ -40,7 +40,10 @@ jobs:
                   cache: true
                   # Restore only: build.yml is the single cache writer, so the saved cache always includes the npm cache.
                   cache_save: false
-                  cache_key_prefix: mise-v2
+                  # build.yml's key (see the comment there): with mise-action's default key these would not match the cache
+                  # build.yml saves, because build.yml passes install_args.
+                  cache_key: mise-{{platform}}-{{cache_period}}
+                  cache_max_age_days: 7
                   experimental: true
                   github_token: ${{ secrets.GITHUB_TOKEN }}
 
