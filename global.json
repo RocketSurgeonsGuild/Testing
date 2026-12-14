@@ -9,6 +9,6 @@
   },
   "msbuild-sdks": {
     "Rocket.Surgery.Sdk": "2026.12.9",
-    "Joinery.Dovetail.Sdk": "0.9.0"
+    "Joinery.Dovetail.Sdk": "0.9.1"
   }
 }
