@@ -4,6 +4,11 @@
         <IsTestProject>false</IsTestProject>
         <PackageTags>$(PackageTags);logging;serilog;log-capture;dryioc;microsoft-extensions</PackageTags>
         <PackageDescription>LoggerTest&lt;TContext&gt;, a test base class that sends Serilog output to the test framework and captures log events for assertions, plus the DryIoc resolver rules the FakeItEasy and NSubstitute auto-mocking packages build on.</PackageDescription>
+        <!--
+            net10.0 depends on DryIoc.Microsoft.DependencyInjection 8.0.0-preview-04 (Directory.Packages.props): a prerelease dependency of
+            a stable package, as 11.0.1 and earlier shipped.
+        -->
+        <NoWarn>$(NoWarn);NU5104</NoWarn>
     </PropertyGroup>
     <ItemGroup>
         <!--
