@@ -15,10 +15,10 @@
     <PackageVersion Include="Sourcy.Git" Version="1.1.1" />
     <PackageVersion Include="Polyfill" Version="12.0.0" />
     <PackageVersion Include="Serilog.Sinks.Spectre" Version="0.6.0" />
-    <PackageVersion Include="TUnit" Version="1.95.6" />
-    <PackageVersion Include="TUnit.Core" Version="1.95.6" />
+    <PackageVersion Include="TUnit" Version="1.95.8" />
+    <PackageVersion Include="TUnit.Core" Version="1.95.8" />
     <PackageVersion Include="TUnit.Assertions.Should" Version="1.84.0-beta" />
-    <PackageVersion Include="TUnit.Mocks" Version="1.95.6" />
+    <PackageVersion Include="TUnit.Mocks" Version="1.95.8" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.12.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.Common" Version="5.12.0" />
