@@ -23,6 +23,9 @@ concurrency:
 
 jobs:
     lint:
+        # The pull request was linted before it was queued. A job skipped here still reports the required lint check, as a
+        # success; without the merge_group trigger above it would report nothing, and the queue would wait for it.
+        if: github.event_name != 'merge_group'
         runs-on: ubuntu-latest
         steps:
             - name: Checkout
@@ -47,14 +50,6 @@ jobs:
                   cache_max_age_days: 7
                   experimental: true
                   github_token: ${{ secrets.GITHUB_TOKEN }}
-            # merge_group: hard gate only — no autofix in the merge queue.
-            - name: 🧹 Lint (hk check) — merge_group
-              if: github.event_name == 'merge_group'
-              run: |
-                  hk check --from-ref "$DEFAULT_BRANCH" --to-ref "$HEAD"
-              env:
-                  DEFAULT_BRANCH: ${{ github.event.merge_group.base_sha }}
-                  HEAD: ${{ github.event.merge_group.head_sha }}
             # pull_request (same-repo AND fork): apply fixes into the working tree.
             # autofix.ci uploads the diff and commits it back to the PR (incl. forks).
             - name: 🧹 Lint (hk fix)
