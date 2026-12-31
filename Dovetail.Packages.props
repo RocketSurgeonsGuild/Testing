@@ -1,0 +1,14 @@
+<Project>
+  <!--
+    Written by Joinery.Dovetail.Sdk (DovetailEnableCentralPackageVersions): the versions of the packages the Dovetail SDKs
+    add to the projects of this repository. Commit this file. Restore adds the packages a project needs, raises a version
+    below the one the SDK pins and, on a restore of a solution, removes the packages no project needs any more.
+    Change a version here (or let Renovate do it); pin a package in Directory.Packages.props to take it over.
+  -->
+  <ItemGroup>
+    <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.22.0" />
+  </ItemGroup>
+  <ItemGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0'))">
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
+  </ItemGroup>
+</Project>
