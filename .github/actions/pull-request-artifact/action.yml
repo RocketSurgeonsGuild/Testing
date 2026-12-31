@@ -1,0 +1,44 @@
+name: Pull request artifact
+description: Publishes a Markdown or HTML file to a pull request's Artifacts tab. The same name again adds a version to that artifact.
+
+# https://docs.github.com/pull-requests/reference/pull-request-artifacts (public preview). The job needs pull-requests: write.
+inputs:
+    pull-request:
+        description: The number of the pull request.
+        required: true
+    name:
+        description: The name of the artifact (letters, numbers, spaces, periods, hyphens and underscores).
+        required: true
+    path:
+        description: The file to publish. An .html file is shown as a page, anything else as Markdown.
+        required: true
+    commit:
+        description: The full SHA of the commit the file describes.
+        required: true
+    token:
+        description: A token that can write pull requests.
+        default: ${{ github.token }}
+
+runs:
+    using: composite
+    steps:
+        - name: Publish ${{ inputs.name }}
+          shell: bash
+          run: |
+              case "$FILE" in
+                  *.html) type=embedded_html ;;
+                  *) type=generic ;;
+              esac
+              # The body goes through files: a report can be longer than a command line may be.
+              jq --null-input --rawfile body "$FILE" --arg type "$type" --arg commit "$COMMIT" \
+                  '{ body: $body, type: $type, commit_oid: $commit }' > "$RUNNER_TEMP/pull-request-artifact.json"
+              gh api --method PUT "repos/$GITHUB_REPOSITORY/pulls/$PULL_REQUEST/artifacts/$(jq --null-input --raw-output --arg name "$NAME" '$name | @uri')" \
+                  --header 'X-GitHub-Api-Version: 2026-03-10' \
+                  --input "$RUNNER_TEMP/pull-request-artifact.json" \
+                  --jq '"Published \(.name) as artifact \(.number)"'
+          env:
+              GH_TOKEN: ${{ inputs.token }}
+              PULL_REQUEST: ${{ inputs.pull-request }}
+              NAME: ${{ inputs.name }}
+              FILE: ${{ inputs.path }}
+              COMMIT: ${{ inputs.commit }}

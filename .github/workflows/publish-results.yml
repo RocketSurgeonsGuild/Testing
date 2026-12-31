@@ -28,6 +28,26 @@ jobs:
         if: >
             github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure'
         steps:
+            # The default branch's own copy of the action, never the pull request's: this job can write to the repository.
+            - name: Checkout
+              uses: actions/checkout@v7
+              with:
+                  sparse-checkout: .github/actions
+            # From the event GitHub sent and not from the run's artifacts, which a fork's build could have written. For a fork
+            # github.event.workflow_run.pull_requests is empty, so the pull request is found by its head.
+            - name: 🔎 Find the pull request
+              id: pr
+              if: github.event.workflow_run.event == 'pull_request'
+              run: |
+                  number="$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" -f state=open -f head="$HEAD_OWNER:$HEAD_BRANCH" \
+                      | jq --raw-output --arg sha "$HEAD_SHA" 'map(select(.head.sha == $sha)) | first | .number // empty')"
+                  echo "Pull request: ${number:-none is open at $HEAD_SHA}"
+                  echo "number=$number" >> "$GITHUB_OUTPUT"
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+                  HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+                  HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
             - name: 📥 Download event
               continue-on-error: true
               uses: actions/download-artifact@v8
@@ -60,15 +80,40 @@ jobs:
                   event_file: artifacts/event.json
                   event_name: ${{ github.event.workflow_run.event }}
                   files: artifacts/tests/**/*.trx
-            - name: 🚀 Publish Coverage Comment
-              if: always() && github.event.workflow_run.event == 'pull_request'
-              continue-on-error: true
-              uses: marocchino/sticky-pull-request-comment@v4.0.2
+                  # The results are an artifact of the pull request (below) and the Test Results check, not a comment.
+                  comment_mode: 'off'
+                  json_file: artifacts/test-results.json
+            - name: 📝 Write the test report
+              id: report
+              if: always() && steps.pr.outputs.number != '' && hashFiles('artifacts/test-results.json') != ''
+              run: |
+                  jq --raw-output '
+                      def failures: [.annotations[]? | select(.annotation_level != "notice")];
+                      "# \(.title)", "", (.summary | sub("\\n*\\[test-results\\]:data:[^\\n]*"; "")), "",
+                      (failures | if length > 0 then "## Failures", "" else empty end),
+                      (failures[:50][] | "<details><summary>\(.title // .path | @html)</summary>", "",
+                          "~~~~text", ([.message, .raw_details] | map(select(. != null)) | join("\n\n") | .[:4000]), "~~~~", "", "</details>", ""),
+                      (failures | if length > 50 then "\(length - 50) more are in the check.", "" else empty end),
+                      "[Test Results check](\(.check_url)) · [Build run](\(env.RUN_URL))"
+                  ' artifacts/test-results.json > artifacts/test-results.md
+              env:
+                  RUN_URL: ${{ github.event.workflow_run.html_url }}
+            - name: 🚀 Publish the test report
+              if: always() && steps.report.outcome == 'success'
+              uses: ./.github/actions/pull-request-artifact
               with:
-                  header: Coverage
+                  pull-request: ${{ steps.pr.outputs.number }}
+                  name: Test Results
+                  path: artifacts/test-results.md
+                  commit: ${{ github.event.workflow_run.head_sha }}
+            - name: 🚀 Publish the coverage report
+              if: always() && steps.pr.outputs.number != '' && hashFiles('artifacts/coverage/summary/SummaryGithub.md') != ''
+              uses: ./.github/actions/pull-request-artifact
+              with:
+                  pull-request: ${{ steps.pr.outputs.number }}
+                  name: Coverage
                   path: artifacts/coverage/summary/SummaryGithub.md
-                  number: ${{ github.event.workflow_run.pull_requests[0].number }}
-                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  commit: ${{ github.event.workflow_run.head_sha }}
             - name: 🚀 Publish Codecov Coverage
               if: >
                   always() && (
